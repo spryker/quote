@@ -157,6 +157,8 @@ class QuoteDependencyProvider extends AbstractDependencyProvider
     }
 
     /**
+     * @api
+     *
      * @param \Spryker\Client\Kernel\Container $container
      *
      * @return array<\Spryker\Client\QuoteExtension\Dependency\Plugin\QuoteTransferExpanderPluginInterface>
@@ -167,6 +169,8 @@ class QuoteDependencyProvider extends AbstractDependencyProvider
     }
 
     /**
+     * @api
+     *
      * @return array<\Spryker\Client\QuoteExtension\Dependency\Plugin\DatabaseStrategyPreCheckPluginInterface>
      */
     protected function getDatabaseStrategyPreCheckPlugins(): array
@@ -198,6 +202,8 @@ class QuoteDependencyProvider extends AbstractDependencyProvider
     }
 
     /**
+     * @api
+     *
      * @return array<\Spryker\Client\QuoteExtension\Dependency\Plugin\DatabaseStrategyReaderPluginInterface>
      */
     protected function getDatabaseStrategyReaderPlugins(): array
