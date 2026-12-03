@@ -159,6 +159,62 @@ class StorageStrategyProviderTest extends Unit
         $this->assertInstanceOf(DatabaseStorageStrategy::class, $storageStrategy);
     }
 
+    public function testProvideStorageSwitchesToDatabaseStrategyWhenCustomerLogsInDuringSameRequest(): void
+    {
+        // Arrange
+        $isLoggedIn = false;
+        $customerClient = $this->createCustomerClientMock();
+        $customerClient->method('isLoggedIn')->willReturnCallback(function () use (&$isLoggedIn) {
+            return $isLoggedIn;
+        });
+
+        $quoteConfig = $this->createQuoteConfigMock();
+        $quoteConfig->method('getStorageStrategy')
+            ->willReturn(SharedQuoteConfig::STORAGE_STRATEGY_DATABASE);
+
+        $storageStrategyProvider = $this->createStorageStrategyProvider($quoteConfig, [
+            $this->createSessionStorageStrategy(),
+            $this->createDatabaseStorageStrategy($customerClient),
+        ]);
+
+        // Act
+        $guestStorageStrategy = $storageStrategyProvider->provideStorage();
+        $isLoggedIn = true;
+        $customerStorageStrategy = $storageStrategyProvider->provideStorage();
+
+        // Assert
+        $this->assertInstanceOf(SessionStorageStrategy::class, $guestStorageStrategy);
+        $this->assertInstanceOf(DatabaseStorageStrategy::class, $customerStorageStrategy);
+    }
+
+    public function testProvideStorageCachesConfiguredStrategyWhenItIsAllowed(): void
+    {
+        // Arrange
+        $isLoggedIn = true;
+        $customerClient = $this->createCustomerClientMock();
+        $customerClient->method('isLoggedIn')->willReturnCallback(function () use (&$isLoggedIn) {
+            return $isLoggedIn;
+        });
+
+        $quoteConfig = $this->createQuoteConfigMock();
+        $quoteConfig->method('getStorageStrategy')
+            ->willReturn(SharedQuoteConfig::STORAGE_STRATEGY_DATABASE);
+
+        $storageStrategyProvider = $this->createStorageStrategyProvider($quoteConfig, [
+            $this->createSessionStorageStrategy(),
+            $this->createDatabaseStorageStrategy($customerClient),
+        ]);
+
+        // Act
+        $firstStorageStrategy = $storageStrategyProvider->provideStorage();
+        $isLoggedIn = false;
+        $secondStorageStrategy = $storageStrategyProvider->provideStorage();
+
+        // Assert
+        $this->assertInstanceOf(DatabaseStorageStrategy::class, $firstStorageStrategy);
+        $this->assertSame($firstStorageStrategy, $secondStorageStrategy);
+    }
+
     public function testUsingIncorrectStorageTypeLeadsToError(): void
     {
         $customerClient = $this->createCustomerClientMock();

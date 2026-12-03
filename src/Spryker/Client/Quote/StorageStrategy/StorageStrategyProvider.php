@@ -42,17 +42,18 @@ class StorageStrategyProvider implements StorageStrategyProviderInterface
     {
         $storageStrategyType = $this->quoteConfig->getStorageStrategy();
 
-        if (!isset(static::$storageStrategyCache[$storageStrategyType])) {
-            $storageStrategy = $this->findStorageStrategy($storageStrategyType);
-
-            if (!$storageStrategy->isAllowed()) {
-                $storageStrategy = $this->getDefaultStorageStrategy();
-            }
-
-            return static::$storageStrategyCache[$storageStrategyType] = $storageStrategy;
+        if (isset(static::$storageStrategyCache[$storageStrategyType])) {
+            return static::$storageStrategyCache[$storageStrategyType];
         }
 
-        return static::$storageStrategyCache[$storageStrategyType];
+        $storageStrategy = $this->findStorageStrategy($storageStrategyType);
+
+        if (!$storageStrategy->isAllowed()) {
+            // The fallback is not cached: the customer may log in later in the same request (e.g. remember-me).
+            return $this->getDefaultStorageStrategy();
+        }
+
+        return static::$storageStrategyCache[$storageStrategyType] = $storageStrategy;
     }
 
     /**
